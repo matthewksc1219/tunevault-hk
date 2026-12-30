@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-樂庫通 TuneVault HK v1.1.0
+樂庫通 TuneVault HK v1.1.1
 更強版音樂播放清單下載器（桌面版，Windows / macOS / Linux）
 - 只用 yt-dlp + FFmpeg 官方工具，本程式不繞過 DRM、不破解付費牆。
 - 請只下載你有權保存的內容（自己的作品、公版、已獲授權或平台允許下載的內容）。
@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 APP_NAME = "樂庫通 TuneVault HK"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 def app_data_dir(platform=None, home=None):
     """Native per-OS settings folder (macOS: ~/Library/Application Support)."""
     platform = platform or sys.platform
@@ -144,7 +144,7 @@ I18N = {
  ),
 }
 
-DEFAULTS = dict(lang="zh-Hant", mode="advanced", font_size=11, contrast=False,
+DEFAULTS = dict(lang="zh-Hant", mode="general", font_size=12, contrast=False,
     outdir=str(Path.home() / "Music" / "TuneVault"), fmt="mp3", quality="0", parallel=3,
     embed_cover=True, embed_meta=True, skip_done=True, verify=True, normalize=False,
     chapters=False, lyrics="side", sponsor="off", folder_mode="playlist", filename="std",
@@ -375,7 +375,7 @@ def run_gui():
     s = load_settings()
     root = tk.Tk()
     root.title(f"{APP_NAME} v{VERSION}")
-    root.geometry("1200x880"); root.minsize(900, 640)
+    root.geometry("1240x880"); root.minsize(900, 640)
 
     state = dict(tracks=[], lib=[], running=False, cancel=False, procs=set(),
                  done=0, fail=0, total=0, started=0, sync_job=None)
@@ -398,6 +398,8 @@ def run_gui():
         try: style.theme_use("aqua" if sys.platform == "darwin" else "clam")
         except Exception: pass
         fs = int(s["font_size"])
+        if s.get("mode") == "general":
+            fs = max(fs, 14)
         bg, fg, acc = ("#111111", "#ffffff", "#ffd54f") if s["contrast"] else ("#f4f7f5", "#17352b", "#0e7c61")
         root.configure(bg=bg)
         style.configure(".", font=(ui_font(), fs), background=bg, foreground=fg)
@@ -406,6 +408,10 @@ def run_gui():
                         font=(ui_font(), fs + 2, "bold"), padding=(16, 10))
         style.configure("Treeview", rowheight=fs + 14)
         style.configure("TLabelframe.Label", foreground=acc, font=(ui_font(), fs, "bold"))
+        for key in ("url_text", "log_box"):
+            if key in widgets:
+                try: widgets[key].configure(font=("Consolas", fs))
+                except Exception: pass
 
     # ---- top bar
     top = ttk.Frame(root, padding=8); top.pack(fill="x")
@@ -426,14 +432,19 @@ def run_gui():
             tree.heading(col, text=T(key))
         refresh_combo_labels(); update_summary(); log(T("ready"))
 
-    lang_var = tk.StringVar(value=s["lang"])
-    ttk.Combobox(top, textvariable=lang_var, values=["zh-Hant", "zh-Hans", "en"],
-                 state="readonly", width=9).pack(side="right")
-    lang_var.trace_add("write", lambda *_: (s.update(lang=lang_var.get()), save_settings(s), refresh_lang()))
+    LANG_NAMES = {"zh-Hant": "繁體中文", "zh-Hans": "简体中文", "en": "English"}
+    lang_var = tk.StringVar(value=LANG_NAMES.get(s["lang"], "繁體中文"))
+    ttk.Combobox(top, textvariable=lang_var, values=list(LANG_NAMES.values()),
+                 state="readonly", width=11).pack(side="right")
+    def _set_lang(*_):
+        code = next((k for k, v in LANG_NAMES.items() if v == lang_var.get()), "zh-Hant")
+        if code != s["lang"]:
+            s.update(lang=code); save_settings(s); refresh_lang()
+    lang_var.trace_add("write", _set_lang)
 
     mode_var = tk.StringVar(value=s["mode"])
     def set_mode():
-        s["mode"] = mode_var.get(); save_settings(s)
+        s["mode"] = mode_var.get(); save_settings(s); apply_style()
         if s["mode"] == "general": adv_frame.pack_forget()
         else: adv_frame.pack(fill="x", padx=8, pady=4, before=action_frame)
     for val, key in [("general", "general"), ("advanced", "advanced")]:
@@ -456,7 +467,7 @@ def run_gui():
     # ---- download tab: URLs
     url_frame = ttk.LabelFrame(tab_dl, text=T("urls"), padding=8); url_frame.pack(fill="x", padx=8, pady=6)
     widgets["labels"].append((url_frame, "urls"))
-    url_text = tk.Text(url_frame, height=2, font=("Consolas", 11)); url_text.pack(fill="x")
+    url_text = tk.Text(url_frame, height=2, font=("Consolas", 12)); url_text.pack(fill="x"); widgets["url_text"] = url_text
     url_btns = ttk.Frame(url_frame); url_btns.pack(fill="x", pady=(6, 0))
     button(url_btns, "paste", lambda: (url_text.insert("end", root.clipboard_get() + "\n"))).pack(side="left", padx=2)
     button(url_btns, "read", lambda: read_lists()).pack(side="left", padx=2)
@@ -539,7 +550,7 @@ def run_gui():
     row = ttk.Frame(set_frame); row.pack(fill="x", pady=2)
     label(row, "preset").pack(side="left")
     preset_var = var("preset")
-    preset_box = ttk.Combobox(row, state="readonly", width=34); preset_box.pack(side="left", padx=4)
+    preset_box = ttk.Combobox(row, state="readonly", width=27); preset_box.pack(side="left", padx=4)
     def apply_preset(_=None):
         key = preset_keys[preset_box.current()] if preset_box.current() >= 0 else "collect"
         s["preset"] = key; s.update(PRESETS[key]); save_settings(s)
@@ -606,7 +617,7 @@ def run_gui():
     button(action_frame, "retry_failed", lambda: start_download(only_failed=True)).pack(side="left", padx=2)
     progress = ttk.Progressbar(action_frame, mode="determinate", length=260); progress.pack(side="left", padx=10)
     prog_label = ttk.Label(action_frame, text=T("ready")); prog_label.pack(side="left")
-    log_box = tk.Text(tab_dl, height=4, font=("Consolas", 10), state="disabled")
+    log_box = tk.Text(tab_dl, height=4, font=("Consolas", 11), state="disabled"); widgets["log_box"] = log_box
     log_box.pack(fill="x", padx=8, pady=(2, 8))
     def log(msg):
         log_box.configure(state="normal"); log_box.insert("end", str(msg) + "\n")

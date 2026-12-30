@@ -1,4 +1,4 @@
-# 🎵 樂庫通 TuneVault HK v1.1.0
+# 🎵 樂庫通 TuneVault HK v1.1.1
 
 更強版音樂播放清單下載器（桌面版：Windows / macOS / Linux）。冇廣告、開源（MIT）、資料只存裝置。
 
@@ -33,7 +33,7 @@ GitHub Actions（`.github/workflows/build.yml`）會自動打包三份成品，�
 - **macOS Apple Silicon (arm64)**：`TuneVaultHK-macos-arm64.dmg`
 - **macOS Intel (x86_64)**：`TuneVaultHK-macos-x86_64.dmg`
 
-推上 `main` 或手動行 workflow 就會打包，成品喺 Actions 的 Artifacts 下載；打 `v*` 標籤會自動出 Release。EXE/DMG 已內置 yt-dlp，FFmpeg 仍要自行安裝（轉檔用）。
+推上 `main` 或手動行 workflow 就會打包，成品喺 [Actions](https://github.com/matthewksc1219/tunevault-hk/actions) 的 Artifacts 下載；打 `v*` 標籤會自動出 [Release](https://github.com/matthewksc1219/tunevault-hk/releases)。EXE/DMG 已內置 yt-dlp，FFmpeg 仍要自行安裝（轉檔用）。
 
 未簽署／未公證：Windows 可能彈 SmartScreen（「更多資訊 → 仍要執行」）；Mac 首次開啟如被 Gatekeeper 擋，右鍵 `.app` →「開啟」→ 再撳「開啟」。正式分發要 Windows 簽署證書同 Apple Developer 公證，暫未做。
 
@@ -69,6 +69,8 @@ Highlights vs the screenshot version: paste many playlists at once + import .txt
 
 Run: `run_windows.bat` / `run_macos.command` / `./run_linux.sh` (Python 3.10+). First time: Tools tab → Download/update yt-dlp; install FFmpeg from ffmpeg.org if missing.
 
+Windows EXE / macOS DMG are built automatically by GitHub Actions: download from [Actions artifacts](https://github.com/matthewksc1219/tunevault-hk/actions) or [Releases](https://github.com/matthewksc1219/tunevault-hk/releases) when a version tag is published. Builds are unsigned/not notarized: Windows SmartScreen ("More info → Run anyway") and macOS Gatekeeper (right-click app → Open) may warn on first launch. yt-dlp is bundled; FFmpeg is still required for conversion (macOS: `brew install ffmpeg`). Settings live in `%APPDATA%\TuneVaultHK\` (Windows), `~/Library/Application Support/TuneVaultHK/` (macOS), `~/.tunevault-hk/` (Linux). Known limits: not yet verified on real Windows/Mac hardware; lyrics come from subtitle tracks; loudness normalization re-encodes audio.
+
 # 乐库通 TuneVault HK（简体中文）
 
 更强版音乐播放清单下载器（桌面版）。无广告、开源（MIT）、资料只存装置。**只下载你有权保存的内容**；不绕过 DRM、不破解付费墙。
@@ -76,3 +78,5 @@ Run: `run_windows.bat` / `run_macos.command` / `./run_linux.sh` (Python 3.10+). 
 强项：多清单一次贴入＋导入 .txt；逐首勾选、筛选、反选、去重复；8 种格式＋5 个预设；歌词另存或嵌入；SponsorBlock；章节分拆；响度标准化；续传＋失败重试＋定时自动同步；资料库扫描导出 M3U/CSV；标签覆写套用到成品；一般／进阶双模式；繁中／简中／英文；高对比与字体可调。
 
 运行：`run_windows.bat` / `run_macos.command` / `./run_linux.sh`（需 Python 3.10+）。首次使用到「工具与说明」一键下载 yt-dlp，并按需要安装 FFmpeg。
+
+Windows EXE / macOS DMG 由 GitHub Actions 自动打包：到 [Actions](https://github.com/matthewksc1219/tunevault-hk/actions) 的 Artifacts 或 [Releases](https://github.com/matthewksc1219/tunevault-hk/releases)（发布版本标签时）下载。成品未签名／未公证：Windows SmartScreen（「更多信息 → 仍要运行」）、Mac Gatekeeper（右键 App →「打开」）首次开启可能警告。已内置 yt-dlp，FFmpeg 仍需自行安装（Mac：`brew install ffmpeg`）。设置存于 Windows `%APPDATA%\TuneVaultHK\`、macOS `~/Library/Application Support/TuneVaultHK/`、Linux `~/.tunevault-hk/`。已知限制：未在 Windows/Mac 真机验证；歌词来自字幕轨；响度标准化会重新编码。
