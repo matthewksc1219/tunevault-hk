@@ -1,0 +1,9 @@
+__pycache__/
+dist/
+build/
+*.spec
+tools/yt-dlp
+tools/yt-dlp.exe
+TuneVault.iconset/
+TuneVault.icns
+icon.ico
